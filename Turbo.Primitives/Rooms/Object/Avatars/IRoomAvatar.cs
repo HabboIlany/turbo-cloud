@@ -43,6 +43,7 @@ public interface IRoomAvatar : IRoomObject
     public void SetBodyRotation(Rotation rot);
     public void SetHeadRotation(Rotation rot);
     public bool SetDance(AvatarDanceType danceType = AvatarDanceType.None);
+    public void SetFigureData(AvatarGenderType gender, string figure);
     public void Sit(bool flag = true, Altitude? height = null, Rotation? rot = null);
     public void Lay(bool flag = true, Altitude? height = null, Rotation? rot = null);
 

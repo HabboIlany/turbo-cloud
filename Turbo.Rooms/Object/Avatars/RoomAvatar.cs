@@ -22,9 +22,9 @@ public abstract class RoomAvatar<TSelf, TLogic, TContext>
 
     public string Name { get; init; } = string.Empty;
     public string Motto { get; init; } = string.Empty;
-    public string Figure { get; init; } = string.Empty;
-
+    public string Figure { get; set; } = string.Empty;
     public Rotation HeadRotation { get; protected set; }
+    public AvatarGenderType Gender { get; set; }
     public AvatarDanceType DanceType { get; private set; } = AvatarDanceType.None;
     public Dictionary<AvatarStatusType, string> Statuses { get; } = [];
 
@@ -105,6 +105,17 @@ public abstract class RoomAvatar<TSelf, TLogic, TContext>
         HeadRotation = rot;
 
         MarkDirty();
+    }
+
+    public void SetFigureData(AvatarGenderType gender, string figure)
+    {
+        if (Gender != gender || Figure != figure)
+        {
+            Gender = gender;
+            Figure = figure;
+
+            MarkDirty();
+        }
     }
 
     public bool SetDance(AvatarDanceType danceType = AvatarDanceType.None)

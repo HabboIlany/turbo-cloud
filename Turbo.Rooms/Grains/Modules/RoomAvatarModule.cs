@@ -6,7 +6,9 @@ using System.Threading.Tasks;
 using Turbo.Logging;
 using Turbo.Primitives;
 using Turbo.Primitives.Action;
+using Turbo.Primitives.Messages.Outgoing.Avatar;
 using Turbo.Primitives.Messages.Outgoing.Room.Action;
+using Turbo.Primitives.Messages.Outgoing.Room.Engine;
 using Turbo.Primitives.Orleans.Snapshots.Players;
 using Turbo.Primitives.Players;
 using Turbo.Primitives.Rooms.Enums;
@@ -236,6 +238,26 @@ public sealed partial class RoomAvatarModule(RoomGrain roomGrain)
         _ = _roomGrain.SendComposerToRoomAsync(
             new DanceMessageComposer { ObjectId = avatar.ObjectId, DanceType = avatar.DanceType }
         );
+
+        return Task.FromResult(true);
+    }
+
+    public Task<bool> SetAvatarFigureDataAsync(
+        RoomObjectId objectId,
+        AvatarGenderType gender,
+        string figure,
+        CancellationToken ct
+    )
+    {
+        if (
+            objectId <= 0
+            || !_roomGrain._state.AvatarsByObjectId.TryGetValue(objectId.Value, out var avatar)
+        )
+        {
+            return Task.FromResult(false);
+        }
+
+        avatar.SetFigureData(gender, figure);
 
         return Task.FromResult(true);
     }

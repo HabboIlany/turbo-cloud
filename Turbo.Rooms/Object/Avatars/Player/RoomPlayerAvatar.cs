@@ -14,7 +14,6 @@ public sealed class RoomPlayerAvatar
     public override RoomObjectType AvatarType { get; } = RoomObjectType.Player;
 
     public required PlayerId PlayerId { get; init; }
-    public required AvatarGenderType Gender { get; init; }
 
     public int GroupId { get; init; } = -1;
     public int GroupStatus { get; init; } = -1;

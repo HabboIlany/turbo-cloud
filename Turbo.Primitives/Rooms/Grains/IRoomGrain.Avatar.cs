@@ -32,7 +32,12 @@ public partial interface IRoomGrain
         AvatarDanceType danceType,
         CancellationToken ct
     );
-
+    public Task<bool> SetAvatarFigureDataAsync(
+        ActionContext ctx,
+        AvatarGenderType genderType,
+        string figure,
+        CancellationToken ct
+    );
     public Task<bool> SetAvatarExpressionAsync(
         ActionContext ctx,
         AvatarExpressionType expressionType,

@@ -4,10 +4,13 @@ using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
 using Turbo.Primitives.Action;
+using Turbo.Primitives.Messages.Outgoing.Room.Engine;
+using Turbo.Primitives.Orleans;
 using Turbo.Primitives.Orleans.Snapshots.Players;
 using Turbo.Primitives.Players;
 using Turbo.Primitives.Rooms.Enums;
 using Turbo.Primitives.Rooms.Events.Player;
+using Turbo.Primitives.Rooms.Grains;
 using Turbo.Primitives.Rooms.Snapshots.Avatars;
 
 namespace Turbo.Rooms.Grains;
@@ -123,6 +126,49 @@ public sealed partial class RoomGrain
             _logger.LogError(
                 ex,
                 $"Failed to dance:{danceType} avatar for player {ctx.PlayerId} in room {_state.RoomId}"
+            );
+
+            return false;
+        }
+    }
+
+    public async Task<bool> SetAvatarFigureDataAsync(
+        ActionContext ctx,
+        AvatarGenderType genderType,
+        string figure,
+        CancellationToken ct
+    )
+    {
+        try
+        {
+            if (
+                !_state.AvatarsByPlayerId.TryGetValue(ctx.PlayerId, out var objectId)
+                || !await AvatarModule.SetAvatarFigureDataAsync(objectId, genderType, figure, ct)
+            )
+                return false;
+
+            var playerSnapshot = await _grainFactory
+                .GetPlayerGrain(ctx.PlayerId)
+                .GetExtendedProfileSnapshotAsync(ct);
+
+            _ = SendComposerToRoomAsync(
+                new UserChangeMessageComposer
+                {
+                    Id = objectId.Value,
+                    Figure = figure,
+                    Gender = genderType.ToLegacyString(),
+                    CustomInfo = playerSnapshot.Motto,
+                    AchievementScore = playerSnapshot.AchievementScore
+                }
+            );
+
+            return true;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(
+                ex,
+                $"Failed to update figure data (Gender: '{genderType.ToLegacyString()}', Figure: '{figure}') for player {ctx.PlayerId} in room {_state.RoomId}"
             );
 
             return false;

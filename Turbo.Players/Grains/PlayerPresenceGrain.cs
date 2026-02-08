@@ -56,6 +56,8 @@ internal sealed partial class PlayerPresenceGrain
         return Task.CompletedTask;
     }
 
+    public PlayerId GetPlayerId() => (int)this.GetPrimaryKeyLong();
+
     public Task<SessionKey> GetSessionKeyAsync() => Task.FromResult(_state.State.SessionKey);
 
     public Task<RoomPointerSnapshot> GetActiveRoomAsync() =>

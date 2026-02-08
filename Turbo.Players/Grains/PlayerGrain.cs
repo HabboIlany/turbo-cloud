@@ -9,10 +9,12 @@ using Turbo.Database.Context;
 using Turbo.Logging;
 using Turbo.Primitives;
 using Turbo.Primitives.Grains.Players;
+using Turbo.Primitives.Messages.Incoming.Register;
 using Turbo.Primitives.Orleans;
 using Turbo.Primitives.Orleans.Snapshots.Players;
 using Turbo.Primitives.Orleans.States.Players;
 using Turbo.Primitives.Players;
+using Turbo.Primitives.Rooms.Enums;
 
 namespace Turbo.Players.Grains;
 
@@ -126,5 +128,18 @@ internal sealed class PlayerGrain(
                 BooleanField27 = false,
             }
         );
+    }
+
+    public async Task UpdateFigureDataAsync(AvatarGenderType gender, string figure, CancellationToken ct)
+    {
+        // Todo: Validate figure for HC / NFT related stuff 
+        state.State.Figure = figure;
+        state.State.Gender = gender;
+
+        await state.WriteStateAsync(ct);
+
+        await _grainFactory
+            .GetPlayerPresenceGrain(PlayerId.Parse((int)this.GetPrimaryKeyLong()))
+            .SetFigureDataAsync(gender, figure, ct);
     }
 }

@@ -5,6 +5,7 @@ using Turbo.Primitives.Networking;
 using Turbo.Primitives.Orleans.Observers;
 using Turbo.Primitives.Orleans.Snapshots.Room;
 using Turbo.Primitives.Rooms;
+using Turbo.Primitives.Rooms.Enums;
 
 namespace Turbo.Primitives.Players.Grains;
 
@@ -18,6 +19,7 @@ public partial interface IPlayerPresenceGrain : IGrainWithIntegerKey
     public Task SetActiveRoomAsync(RoomId roomId, CancellationToken ct);
     public Task ClearActiveRoomAsync(CancellationToken ct);
     public Task SetPendingRoomAsync(RoomId roomId, bool approved);
+    public Task SetFigureDataAsync(AvatarGenderType gender, string figure, CancellationToken ct);
     public Task SendComposerAsync(IComposer composer);
     public Task SendComposerAsync(params IComposer[] composers);
 }

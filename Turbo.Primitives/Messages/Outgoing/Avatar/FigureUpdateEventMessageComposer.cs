@@ -6,5 +6,9 @@ namespace Turbo.Primitives.Messages.Outgoing.Avatar;
 [GenerateSerializer, Immutable]
 public sealed record FigureUpdateEventMessageComposer : IComposer
 {
-    // TODO: add properties if/when identified
+    [Id(0)]
+    public required string Figure { get; init; }
+
+    [Id(1)]
+    public required string Gender { get; init; }
 }
